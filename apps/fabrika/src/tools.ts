@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpath
 import { cpus, freemem, loadavg, tmpdir, totalmem, uptime } from 'node:os';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { openDb, migrate, type Db } from '../../../packages/core/db.ts';
-import { restore } from '../../../packages/core/backup.ts';
+import { backup, restore } from '../../../packages/core/backup.ts';
 import { migrations as productSchema } from '../../teklifkur/src/schema.ts';
 import { agentOf, type AgentId, type Tool } from './agents.ts';
 import type { Cfg } from './config.ts';
@@ -28,6 +28,7 @@ export const T = {
   talepler: async (c: Ctx) => (await c.tool('urun_talepler', '/internal/tickets', () => api(c.cfg, '/internal/tickets'))).data as any[],
   girisler: async (c: Ctx) => (await c.tool('urun_guvenlik', '/internal/security', () => api(c.cfg, '/internal/security'))).data as any[],
   yedekAl: (c: Ctx) => c.tool('urun_yedek', '/internal/backup', () => api(c.cfg, '/internal/backup', { method: 'POST' })) as Promise<{ file: string; rows: number }>,
+  kendiYedek: (c: Ctx) => c.tool('urun_yedek', 'panel veritabanı', () => backup(c.db, c.cfg.backupDir, 'fabrika')),
   // Sayfalar iç adresten okunur; site haritasındaki genel adres iç adrese çevrilir.
   sayfa: async (c: Ctx, path: string) => { let r!: Response, body = ''; const t0 = Date.now(); await c.tool('urun_sayfa', path, async () => { r = await fetch(c.cfg.product.url + path, { redirect: 'manual', headers: { 'user-agent': 'fabrika-monitor' }, signal: AbortSignal.timeout(15_000) }); body = await r.text(); return `HTTP ${r.status}, ${body.length} bayt`; }); return { status: r.status, headers: r.headers, body, ms: Date.now() - t0 }; },
   oku: (c: Ctx, p: string) => { let s = ''; return c.tool('dosya_oku', p, async () => { s = readFileSync(join(c.cfg.root, p), 'utf8'); return `${s.length} karakter`; }).then(() => s); },

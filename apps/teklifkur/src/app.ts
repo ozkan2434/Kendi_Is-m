@@ -233,6 +233,14 @@ export function createApp(db: Db, cfg: Config) {
   I.post('/tickets/:id/reply', async (c) => { const b = s((await body(c)).body, 4000), t = await db.one(`UPDATE tickets SET status='answered' WHERE id::text=$1 RETURNING *`, [c.req.param('id')]); if (!t || !b) return c.json({ error: 'talep veya yanıt yok' }, 400); await db.q(`INSERT INTO ticket_messages(ticket_id,author,body) VALUES($1,'destek',$2)`, [t.id, b]); await queueMail(db, { orgId: t.org_id, to: t.email, subject: `Yanıt: ${t.subject}`, body: b }); return c.json({ ok: true, emailed: mailReady(cfg) }); });
   // Satış ajanı için: yalnızca kendi isteğiyle üye olan kuruluşlar ve ürün içindeki aşamaları
   I.get('/accounts', async (c) => c.json({ data: await db.q(`SELECT o.id,o.name,o.plan_status,o.trial_ends_at,o.source,o.created_at, count(q.id)::int AS quotes, count(q.id) FILTER (WHERE q.sent_at IS NOT NULL)::int AS sent, count(q.id) FILTER (WHERE q.status='accepted')::int AS accepted, EXISTS(SELECT 1 FROM leads l JOIN users u ON u.email=l.email JOIN memberships m ON m.user_id=u.id WHERE m.org_id=o.id AND l.unsubscribed_at IS NULL) AS consent FROM orgs o LEFT JOIN quotes q ON q.org_id=o.id WHERE NOT o.is_demo GROUP BY o.id ORDER BY o.created_at DESC LIMIT 500`) }));
+  // Satış ajanının önerdiği, işletme sahibinin panelde onayladığı ileti. İzin veritabanında yeniden denetlenir, her iletide ayrılma bağlantısı bulunur.
+  I.post('/accounts/:id/message', async (c) => {
+    const b = await body(c), text = s(b.body, 4000), subject = s(b.subject, 150); if (!text || !subject) return c.json({ error: 'konu ve metin zorunlu' }, 400);
+    const u = await db.one(`SELECT u.email FROM users u JOIN memberships m ON m.user_id=u.id JOIN leads l ON l.email=u.email JOIN orgs o ON o.id=m.org_id WHERE m.org_id::text=$1 AND NOT o.is_demo AND l.unsubscribed_at IS NULL ORDER BY (m.role='owner') DESC LIMIT 1`, [c.req.param('id')]);
+    if (!u) return c.json({ error: 'Bu hesap ileti izni vermemiş veya izni geri almış' }, 409);
+    await queueMail(db, { orgId: c.req.param('id'), to: u.email, subject, body: `${text}\n\nBu iletileri almak istemiyorsanız: ${cfg.appUrl}/ayril?e=${encodeURIComponent(u.email)}&k=${hmac(cfg.secret, 'ayril:' + u.email)}` });
+    return c.json({ ok: true, emailed: mailReady(cfg) });
+  });
   I.post('/backup', async (c) => { const b = await backup(db, cfg.backupDir, 'teklifkur'); return c.json({ file: b.file, rows: b.rows }); });
   I.get('/errors', async (c) => c.json({ data: await db.q('SELECT * FROM errors ORDER BY id DESC LIMIT 50') }));
   I.get('/security', async (c) => c.json({ data: await db.q(`SELECT ip, count(*)::int AS n, max(at) AS last FROM audit_logs WHERE action='giris.basarisiz' AND at>now()-interval '24 hours' GROUP BY ip ORDER BY 2 DESC LIMIT 20`) }));

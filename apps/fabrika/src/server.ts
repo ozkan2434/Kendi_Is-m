@@ -1,0 +1,15 @@
+import { serve } from '@hono/node-server';
+import { loadEnv } from '../../../packages/core/env.ts';
+import { migrate, openDb } from '../../../packages/core/db.ts';
+import { log } from '../../../packages/core/http.ts';
+import { readCfg } from './config.ts';
+import { migrations } from './schema.ts';
+import { Orchestrator } from './orchestrator.ts';
+import { createPanel } from './app.ts';
+loadEnv();
+const cfg = readCfg(), db = await openDb({ url: cfg.databaseUrl, dir: cfg.dataDir }); await migrate(db, migrations);
+const orc = new Orchestrator(db, cfg); await orc.boot();
+const server = serve({ fetch: createPanel(db, cfg, orc).fetch, port: cfg.port }, () => { log('info', `Fabrika paneli çalışıyor: ${cfg.url}`, { db: db.kind, model: cfg.llm.enabled }); if (cfg.loop) orc.start(); });
+let ending = false;
+const stop = async () => { if (ending) return; ending = true; server.close(); await orc.stop(); await db.close(); process.exit(0); };
+process.on('SIGTERM', stop); process.on('SIGINT', stop);
