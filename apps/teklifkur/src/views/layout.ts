@@ -16,7 +16,7 @@ export interface PageOpts { cfg: Config; loc: Loc; title: string; desc?: string;
 export const page = (o: PageOpts, body: unknown) => html`<!doctype html>
 <html lang="${o.loc}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${o.title}</title>${o.desc ? html`<meta name="description" content="${o.desc}"><meta property="og:description" content="${o.desc}">` : ''}
-<meta property="og:title" content="${o.title}"><meta property="og:type" content="website"><meta property="og:site_name" content="TeklifKur"><meta name="color-scheme" content="light dark">
+<meta property="og:title" content="${o.title}"><meta property="og:type" content="website"><meta property="og:site_name" content="TeklifPusula"><meta name="color-scheme" content="light dark">
 ${o.noindex ? html`<meta name="robots" content="noindex,nofollow">` : ''}
 ${o.path && !o.noindex ? html`<link rel="canonical" href="${o.cfg.appUrl}${o.path}">` : ''}
 ${o.alt ? html`<link rel="alternate" hreflang="${o.loc}" href="${o.cfg.appUrl}${o.path}"><link rel="alternate" hreflang="${o.loc === 'tr' ? 'en' : 'tr'}" href="${o.cfg.appUrl}${o.alt}">` : ''}

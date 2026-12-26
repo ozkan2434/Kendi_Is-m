@@ -1,7 +1,7 @@
 # Karar kaydı
 
-## İş modeli: TeklifKur
-Yedi fırsat on ölçütle puanlandı ([firsatlar.json](firsatlar.json)). TeklifKur 74,2 ile birinci, bakım takibi 64,6 ile ikinci oldu. Puanlar kaynaklara dayanan yargıdır, ölçüm değildir.
+## İş modeli: TeklifPusula
+Yedi fırsat on ölçütle puanlandı ([firsatlar.json](firsatlar.json)). TeklifPusula 74,2 ile birinci, bakım takibi 64,6 ile ikinci oldu. Puanlar kaynaklara dayanan yargıdır, ölçüm değildir.
 
 Lehine:
 - Türkiye'de 2025'te 4,0 milyon etkin girişim var; %31,6'sı ticarette, %12,4'ü sanayide ([Alomaliye, TÜİK verisi](https://www.alomaliye.com/2026/08/28/aktif-girisim-sayisi-4-milyonu-asti-2025/amp/)). Hedef kitlemizin bunun ne kadarı olduğu bilinmiyor.
@@ -11,6 +11,11 @@ Lehine:
 Aleyhine: teklif modülü muhasebe paketlerinin içinde ucuza geliyor. Fark kur ve marj takibinde. Ödeme isteği henüz hiçbir müşteriyle sınanmadı.
 
 **Vazgeçme ölçütü:** 20 hedef işletmeyle görüşmenin sonunda en az 5'i sorunu kendiliğinden anlatmıyor veya en az 2'si ödemeye razı olmuyorsa ürün yönü değiştirilir.
+
+## Ad değişikliği: TeklifPusula (27 Aralık 2026)
+İlk ad TeklifKur'du. Alan adı araştırmasında [teklifkur.com](https://teklifkur.com) adresinde aynı adla çalışan bir teklif yazılımı bulundu; alan adı 18 Aralık 2026'da kaydedilmiş. Karışıklık ve marka anlaşmazlığı riski nedeniyle ad değiştirildi. MarjKoru elendi: ürün adı, işletmenin müşterisine giden teklif sayfasında da görünüyor ve orada "marj" sözcüğü istenmez. Marka tescili resmî olarak sorgulanmadı.
+
+Bu rakip fiyat varsayımımızı da zorluyor: sınırsız teklifi ücretsiz veriyor, Pro paketi KDV dahil ayda 149,90 TL ([fiyat sayfası](https://teklifkur.com/fiyatlar)). Sayfalarında kur değişince kâr marjını izleme ve uyarı görülmedi. Müşterinin bu fark için daha fazla ödeyip ödemeyeceği ilk görüşmelerde sınanmalıdır.
 
 ## Fiyat (KDV hariç, aylık)
 Tek 390 TL, Ekip 990 TL, Firma 1.990 TL. Yıllıkta iki ay ücretsiz. 14 gün kartsız deneme. Bu fiyatlar varsayımdır; ilk 10 görüşmede sınanmalıdır.

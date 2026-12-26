@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TeklifKur'u CasaOS sunucusuna kurar. Yeniden çalıştırmak günceller; veriler ve şifreler korunur.
+# TeklifPusula'yı CasaOS sunucusuna kurar. Yeniden çalıştırmak günceller; veriler ve şifreler korunur.
 # Kullanım: sudo bash casaos.sh [sunucunun-ev-ağındaki-IP-adresi]
 # Depo gizliyse güncelleme dosyadan alınır: sudo PAKET=teklifkur.bundle bash casaos.sh [IP]
 # (dosyayı üretmek için: git bundle create teklifkur.bundle main)

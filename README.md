@@ -1,8 +1,8 @@
-# İş Fabrikası ve TeklifKur
+# İş Fabrikası ve TeklifPusula
 
-**TeklifKur** (`apps/teklifkur`): maliyeti döviz, satışı TL olan işletmeler için teklif takibi. Kur değiştikçe açık tekliflerin kâr marjını izler, düşünce uyarır, tek tıkla yeni fiyat çıkarır. Müşteri teklifi bağlantıdan görür ve onaylar.
+**TeklifPusula** (`apps/teklifkur`): maliyeti döviz, satışı TL olan işletmeler için teklif takibi. Kur değiştikçe açık tekliflerin kâr marjını izler, düşünce uyarır, tek tıkla yeni fiyat çıkarır. Müşteri teklifi bağlantıdan görür ve onaylar.
 
-**Fabrika** (`apps/fabrika`): TeklifKur'u işleten 11 ajan ve yönetim paneli. Ajanlar gerçek ürün verisiyle çalışır; her görev, araç çağrısı ve karar kaydedilir.
+**Fabrika** (`apps/fabrika`): TeklifPusula'yı işleten 11 ajan ve yönetim paneli. Ajanlar gerçek ürün verisiyle çalışır; her görev, araç çağrısı ve karar kaydedilir.
 
 ## Bilgisayarınızda çalıştırma
 

@@ -16,7 +16,7 @@ export function readConfig(e = process.env): Config {
   return {
     port: +(e.PORT ?? 4100), appUrl, databaseUrl: e.DATABASE_URL || undefined, dataDir: join(ROOT, 'data', 'teklifkur'),
     backupDir: e.BACKUP_DIR ?? join(ROOT, 'backups'), trustProxy: e.TRUST_PROXY === '1', internalToken: e.INTERNAL_TOKEN ?? '',
-    smtpUrl: e.SMTP_URL || undefined, mailFrom: e.MAIL_FROM ?? 'TeklifKur <bildirim@localhost>', supportEmail: e.SUPPORT_EMAIL ?? '',
+    smtpUrl: e.SMTP_URL || undefined, mailFrom: e.MAIL_FROM ?? 'TeklifPusula <bildirim@localhost>', supportEmail: e.SUPPORT_EMAIL ?? '',
     paddle: e.PADDLE_CLIENT_TOKEN && e.PADDLE_WEBHOOK_SECRET ? {
       clientToken: e.PADDLE_CLIENT_TOKEN, webhookSecret: e.PADDLE_WEBHOOK_SECRET, env: e.PADDLE_ENV === 'production' ? 'production' : 'sandbox',
       prices: JSON.parse(e.PADDLE_PRICES ?? '{}') } : undefined,

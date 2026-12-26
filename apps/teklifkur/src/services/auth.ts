@@ -49,8 +49,8 @@ export async function sendVerify(db: Queryable, cfg: Config, userId: string, ema
   const v = token(32);
   await db.q(`INSERT INTO tokens(hash,kind,user_id,email,expires_at) VALUES($1,'verify',$2,$3,$4)`, [sha256(v), userId, email, new Date(Date.now() + 3 * DAY)]);
   const url = `${cfg.appUrl}/dogrula?t=${v}`;
-  await queueMail(db, loc === 'en' ? { to: email, subject: 'Confirm your email address', body: `Confirm your address to send quotes by email from TeklifKur:\n\n${url}\n\nThe link works for 3 days. If you did not sign up, ignore this message.` }
-    : { to: email, subject: 'E-posta adresinizi doğrulayın', body: `TeklifKur üzerinden e-postayla teklif gönderebilmek için adresinizi doğrulayın:\n\n${url}\n\nBağlantı 3 gün geçerlidir. Üye olmadıysanız bu iletiyi dikkate almayın.` });
+  await queueMail(db, loc === 'en' ? { to: email, subject: 'Confirm your email address', body: `Confirm your address to send quotes by email from TeklifPusula:\n\n${url}\n\nThe link works for 3 days. If you did not sign up, ignore this message.` }
+    : { to: email, subject: 'E-posta adresinizi doğrulayın', body: `TeklifPusula üzerinden e-postayla teklif gönderebilmek için adresinizi doğrulayın:\n\n${url}\n\nBağlantı 3 gün geçerlidir. Üye olmadıysanız bu iletiyi dikkate almayın.` });
 }
 export async function login(db: Db, email: string, password: string, ip: string, ua: string) {
   const bad = new UserError('E-posta veya şifre hatalı.', 'Email or password is incorrect.');
@@ -115,7 +115,7 @@ export async function invite(db: Db, cfg: Config, a: Auth, email: string, role: 
   const v = token(32);
   await db.q(`INSERT INTO tokens(hash,kind,org_id,email,role,expires_at) VALUES($1,'invite',$2,$3,$4,$5)`, [sha256(v), a.org.id, email, role, new Date(Date.now() + 7 * DAY)]);
   const url = `${cfg.appUrl}/davet?t=${v}`;
-  await queueMail(db, { orgId: a.org.id, to: email, replyTo: a.user.email, subject: `${a.org.name}: TeklifKur daveti`, body: `${a.user.name}, sizi ${a.org.name} ekibine davet etti.\n\nKatılmak için: ${url}\n\nBağlantı 7 gün geçerlidir.` });
+  await queueMail(db, { orgId: a.org.id, to: email, replyTo: a.user.email, subject: `${a.org.name}: TeklifPusula daveti`, body: `${a.user.name}, sizi ${a.org.name} ekibine davet etti.\n\nKatılmak için: ${url}\n\nBağlantı 7 gün geçerlidir.` });
   await audit(db, { org: a.org.id, user: a.user.id, action: 'davet.gonderildi', target: `${email} (${role})` });
   return url;
 }

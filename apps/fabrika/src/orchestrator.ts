@@ -16,7 +16,7 @@ export class Orchestrator {
     for (const a of AGENTS) await this.db.q('INSERT INTO agents(id,name,created_by) VALUES($1,$2,$3) ON CONFLICT(id) DO UPDATE SET name=excluded.name', [a.id, a.name, a.id === 'yonetici' ? 'sistem' : 'yonetici']);
     // Yarım kalan görevler: süreç kapanmışsa yeniden kuyruğa
     await this.db.q(`UPDATE tasks SET status='queued', error='Sistem yeniden başladı' WHERE status='running'`);
-    await this.db.q(`INSERT INTO products(id,name,url,stage) VALUES('teklifkur','TeklifKur',$1,'yerelde') ON CONFLICT(id) DO UPDATE SET url=excluded.url`, [this.cfg.product.url]);
+    await this.db.q(`INSERT INTO products(id,name,url,stage) VALUES('teklifkur','TeklifPusula',$1,'yerelde') ON CONFLICT(id) DO UPDATE SET url=excluded.url, name=excluded.name`, [this.cfg.product.url]);
     if (await this.db.one('SELECT 1 AS x FROM tasks LIMIT 1')) return;
     await this.db.q(`INSERT INTO decisions(agent,title,reason) VALUES('yonetici','Uzman ajanlar kuruldu',$1)`, [`${AGENTS.length - 1} ajan görev, araç izni, kural ve başarı ölçütüyle kaydedildi.`]);
     const by = 'yonetici', t = async (agent: AgentId, kind: string, title: string, deps: (number | null)[] = []) => this.add({ agent, kind, title, by, priority: 2, deps: deps.filter((x): x is number => !!x) });
