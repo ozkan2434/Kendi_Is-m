@@ -1,0 +1,15 @@
+{$ALAN_ADI} {
+	encode zstd gzip
+	# İç API yalnızca sunucu içinden erişilir
+	@ic path /internal /internal/*
+	respond @ic 404
+	reverse_proxy teklifkur:4100 {
+		header_up X-Forwarded-For {remote_host}
+	}
+}
+{$PANEL_ADI} {
+	encode zstd gzip
+	reverse_proxy fabrika:4200 {
+		header_up X-Forwarded-For {remote_host}
+	}
+}

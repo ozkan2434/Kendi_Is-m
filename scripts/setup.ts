@@ -6,6 +6,7 @@ import { ROOT } from '../packages/core/env.ts';
 const f = join(ROOT, '.env'), old = existsSync(f) ? readFileSync(f, 'utf8') : '', has = (k: string) => new RegExp(`^${k}=.+`, 'm').test(old), add: string[] = [];
 if (!has('APP_SECRET')) add.push(`APP_SECRET=${token(32)}`);
 if (!has('INTERNAL_TOKEN')) add.push(`INTERNAL_TOKEN=${token(32)}`);
+if (!has('DB_PASSWORD')) add.push(`DB_PASSWORD=${token(24)}`);
 let pw = ''; const reset = process.argv.includes('--sifre-yenile');
 if (!has('PANEL_PASSWORD_HASH') || reset) { pw = token(12); add.push(`PANEL_PASSWORD_HASH='${await hashPassword(pw)}'`); }
 if (add.length) writeFileSync(f, [reset ? old.replace(/^PANEL_PASSWORD_HASH=.*\n?/m, '').trimEnd() : old.trimEnd(), ...add].filter(Boolean).join('\n') + '\n', { mode: 0o600 });

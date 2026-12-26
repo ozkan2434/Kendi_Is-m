@@ -1,0 +1,38 @@
+# Tek sunucuda üretim kurulumu. Değerler .env dosyasından gelir; örnek: .env.example
+x-uygulama: &uygulama
+  build: .
+  image: is-fabrikasi
+  init: true
+  restart: unless-stopped
+  env_file: .env
+  depends_on: { db: { condition: service_healthy } }
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging: { options: { max-size: 10m, max-file: "5" } }
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment: { POSTGRES_USER: fabrika, POSTGRES_PASSWORD: "${DB_PASSWORD:?once npm run kurulum}", POSTGRES_DB: teklifkur }
+    volumes: ["db:/var/lib/postgresql/data", "./deploy/ilk.sql:/docker-entrypoint-initdb.d/ilk.sql:ro"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U fabrika -d fabrika"], interval: 5s, retries: 20 }
+  teklifkur:
+    <<: *uygulama
+    environment: { NODE_ENV: production, TRUST_PROXY: "1", APP_URL: "https://${ALAN_ADI:?gerekli}", DATABASE_URL: "postgres://fabrika:${DB_PASSWORD}@db:5432/teklifkur", BACKUP_DIR: /yedek }
+    volumes: ["./backups:/yedek"]
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://localhost:4100/saglik').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 30s, start_period: 20s }
+  fabrika:
+    <<: *uygulama
+    command: ["node", "apps/fabrika/src/server.ts"]
+    # Geliştirici ajan git deposunda ayrı dal açtığı için depo buraya bağlanır.
+    volumes: [".:/app", "modules:/app/node_modules", "./backups:/yedek"]
+    environment: { NODE_ENV: production, TRUST_PROXY: "1", FABRIKA_URL: "https://${PANEL_ADI:?gerekli}", URUN_IC_URL: "http://teklifkur:4100", FABRIKA_DATABASE_URL: "postgres://fabrika:${DB_PASSWORD}@db:5432/fabrika", BACKUP_DIR: /yedek }
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://localhost:4200/saglik').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 30s, start_period: 30s }
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { ALAN_ADI: "${ALAN_ADI}", PANEL_ADI: "${PANEL_ADI}" }
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    depends_on: [teklifkur, fabrika]
+volumes: { db: {}, modules: {}, caddy: {} }
