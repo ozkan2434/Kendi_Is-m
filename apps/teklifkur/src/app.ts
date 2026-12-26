@@ -225,7 +225,7 @@ export function createApp(db: Db, cfg: Config) {
 
   // ——— Fabrikanın kullandığı iç API ———
   const I = new Hono<Env>();
-  I.use(async (c, next) => { if (!cfg.internalToken || !safeEqual(c.req.header('authorization') ?? '', `Bearer ${cfg.internalToken}`)) return c.json({ error: 'yetkisiz' }, 401); await next(); });
+  I.use(async (c, next) => { if (c.req.header('cf-connecting-ip')) return c.notFound(); /* tünelden gelen istek iç API'ye ulaşamaz */ if (!cfg.internalToken || !safeEqual(c.req.header('authorization') ?? '', `Bearer ${cfg.internalToken}`)) return c.json({ error: 'yetkisiz' }, 401); await next(); });
   I.get('/metrics', async (c) => c.json(await metrics(db, cfg)));
   I.get('/orders', async (c) => c.json({ data: await db.q(`SELECT o.*, g.name AS org FROM orders o JOIN orgs g ON g.id=o.org_id ORDER BY (o.status='pending') DESC, o.created_at DESC LIMIT 200`) }));
   I.post('/orders/:id/confirm', async (c) => { if (!Q.isUuid(c.req.param('id'))) return c.notFound(); return c.json(await B.confirmOrder(db, c.req.param('id'), 'fabrika paneli')); });

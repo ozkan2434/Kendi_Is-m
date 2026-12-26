@@ -25,7 +25,7 @@ services:
     <<: *uygulama
     command: ["node", "apps/fabrika/src/server.ts"]
     # Geliştirici ajan git deposunda ayrı dal açtığı için depo buraya bağlanır.
-    volumes: [".:/app", "modules:/app/node_modules", "./backups:/yedek"]
+    volumes: [".:/app", "/app/node_modules", "./backups:/yedek"]
     environment: { NODE_ENV: production, TRUST_PROXY: "1", FABRIKA_URL: "https://${PANEL_ADI:?gerekli}", URUN_IC_URL: "http://teklifkur:4100", FABRIKA_DATABASE_URL: "postgres://fabrika:${DB_PASSWORD}@db:5432/fabrika", BACKUP_DIR: /yedek }
     healthcheck: { test: ["CMD", "node", "-e", "fetch('http://localhost:4200/saglik').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 30s, start_period: 30s }
   caddy:
@@ -35,4 +35,4 @@ services:
     environment: { ALAN_ADI: "${ALAN_ADI}", PANEL_ADI: "${PANEL_ADI}" }
     volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
     depends_on: [teklifkur, fabrika]
-volumes: { db: {}, modules: {}, caddy: {} }
+volumes: { db: {}, caddy: {} }

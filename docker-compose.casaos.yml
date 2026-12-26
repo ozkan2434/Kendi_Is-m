@@ -1,0 +1,41 @@
+# CasaOS veya evdeki tek sunucu için. deploy/casaos.sh bu dosyayı kullanır.
+# Site ve panel ev ağından açılır. İnternete açmak için: SITE_ADRESI ve TUNNEL_TOKEN doldurulur; panel yine yalnızca ev ağında kalır.
+name: teklifkur
+x-uygulama: &uygulama
+  build: .
+  image: teklifkur:yerel
+  init: true
+  restart: unless-stopped
+  env_file: .env
+  depends_on: { db: { condition: service_healthy } }
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging: { options: { max-size: 10m, max-file: "3" } }
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment: { POSTGRES_USER: fabrika, POSTGRES_PASSWORD: "${DB_PASSWORD:?once deploy/casaos.sh calistirin}", POSTGRES_DB: teklifkur }
+    volumes: ["db:/var/lib/postgresql/data", "./deploy/ilk.sql:/docker-entrypoint-initdb.d/ilk.sql:ro"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U fabrika -d fabrika"], interval: 5s, retries: 30 }
+  teklifkur:
+    <<: *uygulama
+    ports: ["4100:4100"]
+    environment: { NODE_ENV: production, TRUST_PROXY: "${TUNNEL_TOKEN:+1}", APP_URL: "${SITE_ADRESI:-http://${SUNUCU_IP:?gerekli}:4100}", DATABASE_URL: "postgres://fabrika:${DB_PASSWORD}@db:5432/teklifkur", BACKUP_DIR: /yedek }
+    volumes: ["./backups:/yedek"]
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://localhost:4100/saglik').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 15s, start_period: 30s }
+  fabrika:
+    <<: *uygulama
+    command: ["node", "apps/fabrika/src/server.ts"]
+    ports: ["4200:4200"]
+    volumes: [".:/app", "/app/node_modules", "./backups:/yedek"]
+    environment: { NODE_ENV: production, FABRIKA_URL: "http://${SUNUCU_IP}:4200", URUN_IC_URL: "http://teklifkur:4100", FABRIKA_DATABASE_URL: "postgres://fabrika:${DB_PASSWORD}@db:5432/fabrika", BACKUP_DIR: /yedek }
+    healthcheck: { test: ["CMD", "node", "-e", "fetch('http://localhost:4200/saglik').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"], interval: 15s, start_period: 40s }
+  tunel:
+    profiles: [internet]
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment: { TUNNEL_TOKEN: "${TUNNEL_TOKEN:-}" }
+    depends_on: [teklifkur]
+volumes: { db: {} }

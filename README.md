@@ -24,10 +24,22 @@ Docker kurulu bir Linux sunucu (en az 2 GB bellek) ve iki DNS kaydı gerekir: bi
 
 1. Depoyu sunucuya alın, `npm run kurulum` çalıştırın. Sunucuda Node yoksa: `docker run --rm -u "$(id -u)" -v "$PWD:/app" -w /app node:22 node scripts/setup.ts`
 2. `.env` dosyasında `ALAN_ADI`, `PANEL_ADI` ve [.env.example](.env.example) içindeki işletme, e-posta ve ödeme değerlerini doldurun.
-3. `mkdir -p backups && docker compose up -d --build` çalıştırın. HTTPS sertifikasını Caddy kendisi alır. Depo klasörü ve `backups`, 1000 numaralı kullanıcıya ait olmalıdır.
+3. `mkdir -p backups && docker compose up -d --build -V` çalıştırın. HTTPS sertifikasını Caddy kendisi alır. Depo klasörü ve `backups`, 1000 numaralı kullanıcıya ait olmalıdır.
 4. Panelde Sistem sayfasında eksik bağımlılık kalmadığını görün.
 
-Güncelleme ve ajan değişikliklerini yayına alma: `git pull`, sonra `docker compose up -d --build`. Geri alma: `git revert <kayıt>` ve aynı komut.
+Güncelleme ve ajan değişikliklerini yayına alma: `git pull`, sonra `docker compose up -d --build -V`. Geri alma: `git revert <kayıt>` ve aynı komut.
+
+## CasaOS'a kurma
+
+CasaOS terminalinde:
+
+```
+curl -fsSL https://raw.githubusercontent.com/ozkan2434/Kendi_Is-m/main/deploy/casaos.sh -o casaos.sh && sudo bash casaos.sh
+```
+
+Site `http://SUNUCU:4100`, panel `http://SUNUCU:4200` adresinde yalnızca ev ağında açılır. Aynı komut güncelleme de yapar. Ayarlar `/DATA/AppData/teklifkur/.env` dosyasındadır; değiştirdikten sonra komutu yeniden çalıştırın.
+
+İnternete açmak için Cloudflare'de bir tünel oluşturup hedefini `http://teklifkur:4100` yapın, `.env` dosyasına `SITE_ADRESI=https://alan-adiniz` ve `TUNNEL_TOKEN=...` ekleyin. Modemde kapı açmak gerekmez, panel internete çıkmaz.
 
 ## Komutlar
 
