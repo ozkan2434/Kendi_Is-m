@@ -7,7 +7,8 @@ dur() { echo; echo "DURDU: $*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || dur "Komutu sudo ile çalıştırın."
 command -v docker >/dev/null || dur "Docker bulunamadı. Bu komut CasaOS sunucusunun terminalinde çalışmalı."
 docker compose version >/dev/null 2>&1 || dur "docker compose bulunamadı."
-IP="${1:-$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -1)}"
+IP="${1:-$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \([0-9.]*\).*/\1/p' | head -1 || true)}"
+IP="${IP:-$(hostname -I 2>/dev/null | awk '{print $1}' || true)}"
 [[ "$IP" =~ ^[0-9]+(\.[0-9]+){3}$ ]] || dur "Sunucunun IP adresi bulunamadı. Sona yazın, örnek: sudo bash casaos.sh 192.168.1.50"
 mkdir -p "$KLASOR"; chown 1000:1000 "$KLASOR"
 # Sunucuda git veya Node gerekmesin diye ikisi de kapsayıcı içinden çalışır.
