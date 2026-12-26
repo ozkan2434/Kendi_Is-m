@@ -10,6 +10,7 @@ loadEnv();
 const cfg = readConfig(), db = await openDb({ url: cfg.databaseUrl, dir: cfg.dataDir });
 const m = await migrate(db, migrations); if (m.length) log('info', 'veritabanı güncellendi', { m });
 const server = serve({ fetch: createApp(db, cfg).fetch, port: cfg.port }, () => log('info', `TeklifKur çalışıyor: ${cfg.appUrl}`, { db: db.kind }));
+server.on('error', (e: NodeJS.ErrnoException) => { log('error', e.code === 'EADDRINUSE' ? `${cfg.port} numaralı kapı dolu. Sistem zaten açık olabilir; önce onu kapatın.` : e.message); process.exit(1); });
 const stopJobs = cfg.jobs ? startJobs(db, cfg) : () => {};
 const stop = () => { stopJobs(); server.close(() => void db.close().then(() => process.exit(0))); setTimeout(() => process.exit(0), 5000).unref(); };
 process.on('SIGTERM', stop); process.on('SIGINT', stop);

@@ -9,8 +9,8 @@
 Node.js 22.18 veya üstü ve Git gerekir. Veritabanı kurmanız gerekmez.
 
 ```
-git clone https://github.com/ozkan2434/kendi_is-m
-cd kendi_is-m
+git clone https://github.com/ozkan2434/Kendi_Is-m
+cd Kendi_Is-m
 npm ci
 npm run kurulum
 npm start
