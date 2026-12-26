@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # TeklifKur'u CasaOS sunucusuna kurar. Yeniden çalıştırmak günceller; veriler ve şifreler korunur.
 # Kullanım: sudo bash casaos.sh [sunucunun-ev-ağındaki-IP-adresi]
+# Depo gizliyse güncelleme dosyadan alınır: sudo PAKET=teklifkur.bundle bash casaos.sh [IP]
+# (dosyayı üretmek için: git bundle create teklifkur.bundle main)
 set -euo pipefail
 DEPO="${DEPO:-https://github.com/ozkan2434/Kendi_Is-m.git}"; KLASOR="${KLASOR:-/DATA/AppData/teklifkur}"; ARAC=node:22-bookworm
 dur() { echo; echo "DURDU: $*" >&2; exit 1; }
@@ -13,7 +15,8 @@ IP="${IP:-$(hostname -I 2>/dev/null | awk '{print $1}' || true)}"
 mkdir -p "$KLASOR"; chown 1000:1000 "$KLASOR"
 # Sunucuda git veya Node gerekmesin diye ikisi de kapsayıcı içinden çalışır.
 kap() { docker run --rm -u 1000:1000 -e HOME=/tmp -v "$KLASOR:/app" -w /app "$ARAC" "$@"; }
-if [ -d "$KLASOR/.git" ]; then echo "Güncelleniyor..."; kap git -c user.name=Kurulum -c user.email=kurulum@localhost pull -q --no-rebase --no-edit origin main
+if [ -d "$KLASOR/.git" ]; then echo "Güncelleniyor..."; [ -z "${PAKET:-}" ] || install -o 1000 -g 1000 -m 600 "$PAKET" "$KLASOR/.git/guncelleme.bundle"
+  kap git -c user.name=Kurulum -c user.email=kurulum@localhost pull -q --no-rebase --no-edit "$([ -n "${PAKET:-}" ] && echo .git/guncelleme.bundle || echo origin)" main
 else [ -z "$(ls -A "$KLASOR")" ] || dur "$KLASOR klasörü dolu ve bu kuruluma ait değil."; echo "İndiriliyor..."; kap git clone -q "$DEPO" .; fi
 SIFRE="$(kap node scripts/setup.ts | grep 'Panel şifreniz' || true)"
 cd "$KLASOR"; mkdir -p backups; chown 1000:1000 backups
