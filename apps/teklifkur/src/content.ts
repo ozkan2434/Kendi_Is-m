@@ -1,3 +1,7 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { esc } from '../../../packages/core/http.ts';
 export interface Post { slug: string; title: string; desc: string; date: string; body: string }
 // Gövde güvenilir, depoda tutulan HTML'dir; kullanıcı girdisi içermez.
 export const POSTS: Post[] = [
@@ -22,3 +26,10 @@ export const POSTS: Post[] = [
 <h2>4. Kur değiştiyse</h2><p>“Merhaba Derya Hanım, cihazların alış fiyatı dövize bağlı olduğu için teklifi bugünkü kurla yeniledim. Yeni fiyat ve geçerlilik tarihi bağlantıda.”</p><p>Nedeni açıkça söyleyin ve yeni teklifi eskisinin yerine koyun; ortada iki ayrı fiyat dolaşmasın.</p>
 <h2>Ne sıklıkta?</h2><p>İki iş günü sonra ilk mesaj, geçerlilik bitmeden bir gün önce ikinci mesaj çoğu iş için yeterlidir. Müşteri “ilgilenmiyoruz” derse teşekkür edip nedenini sorun; en değerli bilgi çoğu zaman oradadır.</p>` },
 ];
+
+// Pazarlama ajanının yazıp işletme sahibinin onayladığı yazılar content/*.json içinde durur. Metin olarak işlenir, HTML kabul edilmez.
+const DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'content');
+if (existsSync(DIR)) for (const f of readdirSync(DIR).filter((x) => x.endsWith('.json')).sort()) {
+  const p = JSON.parse(readFileSync(join(DIR, f), 'utf8'));
+  if (/^[a-z0-9-]{5,80}$/.test(p.slug) && !POSTS.some((x) => x.slug === p.slug)) POSTS.push({ slug: p.slug, title: p.title, desc: p.desc, date: p.date, body: p.blocks.map((b: { h?: string; p?: string }) => (b.h ? `<h2>${esc(b.h)}</h2>` : '') + (b.p ? `<p>${esc(b.p)}</p>` : '')).join('') });
+}

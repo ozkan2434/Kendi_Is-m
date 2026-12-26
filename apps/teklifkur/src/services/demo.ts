@@ -1,7 +1,7 @@
 import type { Db } from '../../../../packages/core/db.ts';
 import { token } from '../../../../packages/core/crypto.ts';
 import { createSession, type Auth } from './auth.ts';
-import { decide, event, markSent, recheckMargins, recordView, saveQuote } from './quotes.ts';
+import { decide, markSent, recheckMargins, recordView, saveQuote } from './quotes.ts';
 import type { Item } from '../money.ts';
 
 const day = (n: number) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
@@ -24,9 +24,9 @@ export async function createDemo(db: Db, loc: string, ip: string, ua: string): P
   const it = (n: number, qty: number, price: number): Item => ({ name: P[n]![1], unit: P[n]![2], qty, price, cost: P[n]![3], cost_currency: P[n]![4], vat_rate: 20 });
   const mk = (c: number, title: string, until: number, items: Item[]) => saveQuote(db, o, u.id, { customerId: cust[c]!, title, currency: 'TRY', validUntil: day(until), discountBps: 0, notes: '', terms: o.default_terms, lang: 'tr', items });
   const a = await mk(1, 'Depo kamera sistemi', 6, [it(0, 24, 270400), it(1, 2, 742400), it(2, 4, 462500), it(3, 900, 2030), it(4, 24, 72000)]);
-  const b = await mk(0, 'Bina girişi ve otopark', 1, [it(0, 8, 268000), it(1, 1, 740000), it(3, 250, 2100), it(4, 8, 75000)]);
+  const b = await mk(0, 'Otopark hat çekimi', 1, [it(3, 650, 2100), it(4, 8, 75000)]);
   const c = await mk(2, 'Klinik iç mekân kameraları', 9, [it(0, 6, 275000), it(5, 1, 880000), it(4, 6, 70000)]);
-  const d = await mk(3, 'Site çevre güvenliği', 12, [it(0, 16, 265000), it(1, 1, 735000), it(4, 16, 71000)]);
+  const d = await mk(3, 'Kablo altyapısı yenileme', 12, [it(3, 1800, 2100), it(4, 40, 71000)]);
   const e = await mk(2, 'Ek bina genişletme', 14, [it(0, 4, 275000), it(4, 4, 75000)]);
   for (const id of [a, b, c, d]) await markSent(db, o.id, id, 'Demo', 'demo');
   const tok = async (id: string) => (await db.one('SELECT public_token AS t FROM quotes WHERE id=$1', [id]))!.t as string;
@@ -35,7 +35,7 @@ export async function createDemo(db: Db, loc: string, ip: string, ua: string): P
   await db.q(`UPDATE quotes SET sent_at=now()-interval '4 days', first_viewed_at=CASE WHEN first_viewed_at IS NULL THEN NULL ELSE now()-interval '3 days' END, last_viewed_at=CASE WHEN last_viewed_at IS NULL THEN NULL ELSE now()-interval '3 days' END WHERE org_id=$1 AND status<>'draft'`, [o.id]);
   await db.q(`UPDATE quote_events SET at=at-interval '4 days' WHERE quote_id IN (SELECT id FROM quotes WHERE org_id=$1) AND kind IN ('created','sent')`, [o.id]);
   await db.q('UPDATE org_rates SET rate=rate*1.06, updated_at=now() WHERE org_id=$1', [o.id]);
-  await recheckMargins(db, o.id); void e; void event;
+  await recheckMargins(db, o.id); void e;
   return createSession(db, u.id, o.id, ip, ua, 24);
 }
 export async function purgeDemos(db: Db) {

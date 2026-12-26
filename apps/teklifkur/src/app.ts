@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import type { Db, Row } from '../../../packages/core/db.ts';
 import { clientIp, log, originCheck, RateLimiter, secureHeaders } from '../../../packages/core/http.ts';
 import { hmac, safeEqual, sha256, token } from '../../../packages/core/crypto.ts';
+import { backup } from '../../../packages/core/backup.ts';
 import { ROOT } from '../../../packages/core/env.ts';
 import type { Config } from './config.ts';
 import * as A from './services/auth.ts';
@@ -232,6 +233,7 @@ export function createApp(db: Db, cfg: Config) {
   I.post('/tickets/:id/reply', async (c) => { const b = s((await body(c)).body, 4000), t = await db.one(`UPDATE tickets SET status='answered' WHERE id::text=$1 RETURNING *`, [c.req.param('id')]); if (!t || !b) return c.json({ error: 'talep veya yanıt yok' }, 400); await db.q(`INSERT INTO ticket_messages(ticket_id,author,body) VALUES($1,'destek',$2)`, [t.id, b]); await queueMail(db, { orgId: t.org_id, to: t.email, subject: `Yanıt: ${t.subject}`, body: b }); return c.json({ ok: true, emailed: mailReady(cfg) }); });
   // Satış ajanı için: yalnızca kendi isteğiyle üye olan kuruluşlar ve ürün içindeki aşamaları
   I.get('/accounts', async (c) => c.json({ data: await db.q(`SELECT o.id,o.name,o.plan_status,o.trial_ends_at,o.source,o.created_at, count(q.id)::int AS quotes, count(q.id) FILTER (WHERE q.sent_at IS NOT NULL)::int AS sent, count(q.id) FILTER (WHERE q.status='accepted')::int AS accepted, EXISTS(SELECT 1 FROM leads l JOIN users u ON u.email=l.email JOIN memberships m ON m.user_id=u.id WHERE m.org_id=o.id AND l.unsubscribed_at IS NULL) AS consent FROM orgs o LEFT JOIN quotes q ON q.org_id=o.id WHERE NOT o.is_demo GROUP BY o.id ORDER BY o.created_at DESC LIMIT 500`) }));
+  I.post('/backup', async (c) => { const b = await backup(db, cfg.backupDir, 'teklifkur'); return c.json({ file: b.file, rows: b.rows }); });
   I.get('/errors', async (c) => c.json({ data: await db.q('SELECT * FROM errors ORDER BY id DESC LIMIT 50') }));
   I.get('/security', async (c) => c.json({ data: await db.q(`SELECT ip, count(*)::int AS n, max(at) AS last FROM audit_logs WHERE action='giris.basarisiz' AND at>now()-interval '24 hours' GROUP BY ip ORDER BY 2 DESC LIMIT 20`) }));
   app.route('/internal', I);

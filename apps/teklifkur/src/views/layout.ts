@@ -22,7 +22,7 @@ ${o.path && !o.noindex ? html`<link rel="canonical" href="${o.cfg.appUrl}${o.pat
 ${o.alt ? html`<link rel="alternate" hreflang="${o.loc}" href="${o.cfg.appUrl}${o.path}"><link rel="alternate" hreflang="${o.loc === 'tr' ? 'en' : 'tr'}" href="${o.cfg.appUrl}${o.alt}">` : ''}
 <link rel="icon" href="/s/icon.svg" type="image/svg+xml"><link rel="preload" href="/f/is-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/s/app.css?v=${V}"><script src="/s/theme.js?v=${V}"></script>
-${(o.scripts ?? []).map((s) => html`<script src="${s.startsWith('http') ? s : `/s/${s}?v=${V}`}" defer></script>`)}<script src="/s/app.js?v=${V}" defer></script>
+${(o.scripts ?? []).map((s) => s.startsWith('http') ? html`<script src="${s}" defer></script>` : html`<script type="module" src="/s/${s}?v=${V}"></script>`)}<script type="module" src="/s/app.js?v=${V}"></script>
 ${o.jsonld ? html`<script type="application/ld+json">${raw(JSON.stringify(o.jsonld).replace(/</g, '\\u003c'))}</script>` : ''}
 </head><body class="${o.bodyClass ?? ''}">${body}</body></html>`;
 export const themeBtn = (L: LFn) => html`<button type="button" class="iconbtn" data-theme-toggle aria-label="${L('Açık veya koyu görünüm', 'Light or dark theme')}">${icon('sun')}</button>`;

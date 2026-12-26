@@ -7,7 +7,9 @@ const F = join(ROOT, 'node_modules/@expo-google-fonts/instrument-sans');
 export const fdate = (d: string | Date | null, loc = 'tr') => d ? new Intl.DateTimeFormat(loc === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Istanbul' }).format(new Date(d)) : '–';
 
 export function quotePdf(q: Row, items: Item[], org: Row): Promise<Buffer> {
-  const L = (tr: string, en: string) => (q.lang === 'en' ? en : tr), loc = q.lang, m = (n: number) => fmt(n, q.currency, loc);
+  const L = (tr: string, en: string) => (q.lang === 'en' ? en : tr), loc = q.lang;
+  // Yazı tipinde ₺ işareti yok; PDF'te tutarlar "1.234,56 TL" biçiminde yazılır.
+  const m = (n: number) => q.currency === 'TRY' ? `${fmt(n, 'TRY', loc).replace('₺', '')} ${L('TL', 'TRY')}` : fmt(n, q.currency, loc);
   const doc = new PDFDocument({ size: 'A4', margins: { top: 48, left: 48, right: 48, bottom: 56 }, bufferPages: true, info: { Title: `${q.number}`, Author: org.name } });
   const out: Buffer[] = [];
   doc.on('data', (b: Buffer) => out.push(b));

@@ -25,12 +25,13 @@ function calc() {
   const c = cur(), disc = num(F.discount.value) / 100; let sub = 0, vat = 0, cost = 0, has = false, miss = false;
   for (const i of read()) { const l = i.qty * i.price || 0; i.tr.querySelector('.lt span').textContent = money(l, c); sub += l; vat += (l * (1 - disc) * i.vat) / 100; if (i.cost) { has = true; const x = conv(i.cost * i.qty, i.cc, c); x == null ? (miss = true) : (cost += x); } }
   const net = sub * (1 - disc), set = (k, v) => (document.querySelector(`[data-s=${k}]`).textContent = v);
-  set('sub', money(sub, c)); set('disc', money(-sub * disc, c)); set('vat', money(vat, c)); set('tot', money(net + vat, c));
+  set('sub', money(sub, c)); set('disc', disc ? '-' + money(sub * disc, c) : money(0, c)); set('vat', money(vat, c)); set('tot', money(net + vat, c));
   const m = document.querySelector('#mb'), p = net ? ((net - cost) / net) * 100 : 0; m.className = 'mbar' + (!has || miss ? '' : p < 0 ? ' low' : p < 10 ? ' warn' : '');
   m.textContent = miss ? T.noRate : !has ? T.noCost : `${T.margin}: ${D.loc === 'tr' ? '%' : ''}${p.toFixed(1).replace('.', D.loc === 'tr' ? ',' : '.')}${D.loc === 'tr' ? '' : '%'} (${money(net - cost, c)})`;
 }
 for (const p of D.products) document.querySelector('#plist').append(el('option', { value: p.name, label: p.code }));
 (D.items.length ? D.items : [{}]).forEach(add); calc();
+const nd = document.querySelector('#newcust'), sync = () => (nd.open = !F.customerId.value); F.customerId.addEventListener('change', sync); sync();
 F.addEventListener('input', calc); document.querySelector('#addrow').addEventListener('click', () => g(add(), 'name').focus());
 F.addEventListener('submit', () => { F.items.value = JSON.stringify(read().map(({ tr, ...i }) => i)); });
 const pb = document.querySelector('#parse'), out = document.querySelector('#parsed');
