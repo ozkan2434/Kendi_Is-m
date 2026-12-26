@@ -1,11 +1,11 @@
 import type { Context, MiddlewareHandler } from 'hono';
 
 /** Güvenlik başlıkları: satır içi betik ve stil yok, çerçeveleme yok. */
-export const secureHeaders = (o: { https: boolean; connect?: string[]; script?: string[]; frame?: string[] }): MiddlewareHandler => async (c, next) => {
+export const secureHeaders = (o: { https: boolean; connect?: string[]; script?: string[]; frame?: string[]; style?: string[] }): MiddlewareHandler => async (c, next) => {
   await next();
   const h = c.res.headers;
   h.set('Content-Security-Policy', [
-    "default-src 'none'", `script-src 'self' ${(o.script ?? []).join(' ')}`.trim(), "style-src 'self'",
+    "default-src 'none'", `script-src 'self' ${(o.script ?? []).join(' ')}`.trim(), `style-src 'self' ${(o.style ?? []).join(' ')}`.trim(),
     "img-src 'self' data:", "font-src 'self'", `connect-src 'self' ${(o.connect ?? []).join(' ')}`.trim(),
     `frame-src ${(o.frame ?? ["'none'"]).join(' ')}`, "form-action 'self'", "base-uri 'none'", "frame-ancestors 'none'", "manifest-src 'self'",
   ].join('; '));

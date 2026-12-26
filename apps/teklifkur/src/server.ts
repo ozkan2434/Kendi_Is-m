@@ -1,0 +1,15 @@
+import { serve } from '@hono/node-server';
+import { loadEnv } from '../../../packages/core/env.ts';
+import { migrate, openDb } from '../../../packages/core/db.ts';
+import { log } from '../../../packages/core/http.ts';
+import { readConfig } from './config.ts';
+import { migrations } from './schema.ts';
+import { createApp } from './app.ts';
+import { startJobs } from './jobs.ts';
+loadEnv();
+const cfg = readConfig(), db = await openDb({ url: cfg.databaseUrl, dir: cfg.dataDir });
+const m = await migrate(db, migrations); if (m.length) log('info', 'veritabanı güncellendi', { m });
+const server = serve({ fetch: createApp(db, cfg).fetch, port: cfg.port }, () => log('info', `TeklifKur çalışıyor: ${cfg.appUrl}`, { db: db.kind }));
+const stopJobs = cfg.jobs ? startJobs(db, cfg) : () => {};
+const stop = () => { stopJobs(); server.close(() => void db.close().then(() => process.exit(0))); setTimeout(() => process.exit(0), 5000).unref(); };
+process.on('SIGTERM', stop); process.on('SIGINT', stop);

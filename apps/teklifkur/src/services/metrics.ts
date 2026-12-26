@@ -9,8 +9,8 @@ export async function metrics(db: Db, cfg: Config) {
   const r = (await db.one(`SELECT COALESCE(sum(net),0) AS net, COALESCE(sum(vat),0) AS vat, count(*)::int AS n FROM orders WHERE status='paid'`))!;
   const q = (await db.one(`SELECT count(*)::int AS all_, count(*) FILTER (WHERE q.sent_at IS NOT NULL)::int AS sent, count(*) FILTER (WHERE status='accepted')::int AS accepted, count(*) FILTER (WHERE margin_alert)::int AS alerts
       FROM quotes q JOIN orgs o ON o.id=q.org_id WHERE NOT o.is_demo`))!;
-  const funnel = await db.q(`SELECT name, count(DISTINCT CASE WHEN e.org_id IS NOT NULL THEN e.org_id::text ELSE visitor END)::int AS n FROM events e LEFT JOIN orgs o ON o.id=e.org_id
-      WHERE at>now()-interval '30 days' AND NOT COALESCE(o.is_demo,false) GROUP BY name`);
+  const funnel = await db.q(`SELECT e.name, count(DISTINCT CASE WHEN e.org_id IS NOT NULL THEN e.org_id::text ELSE visitor END)::int AS n FROM events e LEFT JOIN orgs o ON o.id=e.org_id
+      WHERE e.at>now()-interval '30 days' AND NOT COALESCE(o.is_demo,false) GROUP BY e.name`);
   const daily = await db.q(`SELECT d::date::text AS day, (SELECT count(DISTINCT visitor)::int FROM events WHERE name='page' AND at>=d AND at<d+interval '1 day') AS visitors,
       (SELECT count(*)::int FROM orgs WHERE NOT is_demo AND created_at>=d AND created_at<d+interval '1 day') AS signups FROM generate_series(date_trunc('day',now())-interval '29 days', date_trunc('day',now()), interval '1 day') d`);
   const sources = await db.q(`SELECT COALESCE(NULLIF(source,''),'doğrudan') AS source, count(DISTINCT visitor)::int AS n FROM events WHERE name='page' AND at>now()-interval '30 days' GROUP BY 1 ORDER BY 2 DESC LIMIT 8`);
