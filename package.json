@@ -1,0 +1,38 @@
+{
+  "name": "is-fabrikasi",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node scripts/start.ts",
+    "urun": "node apps/teklifkur/src/server.ts",
+    "fabrika": "node apps/fabrika/src/server.ts",
+    "kurulum": "node scripts/setup.ts",
+    "yedek": "node scripts/backup.ts",
+    "geri-yukle": "node scripts/restore.ts",
+    "test": "node --test --test-reporter=spec \"apps/*/test/*.test.ts\" \"packages/*/test/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@electric-sql/pglite": "^0.6.4",
+    "@expo-google-fonts/instrument-sans": "^0.4.2",
+    "@fontsource-variable/bricolage-grotesque": "^6.0.0",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@hono/node-server": "^2.2.0",
+    "hono": "^5.0.6",
+    "nodemailer": "^11.4.0",
+    "pdfkit": "^0.21.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pdfkit": "^0.17.7",
+    "@types/pg": "^8.23.1",
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2"
+  }
+}
